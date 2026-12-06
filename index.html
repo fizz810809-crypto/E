@@ -219,9 +219,10 @@
                 </div>
                 <h3 id="res-question" class="font-classical text-xl font-bold text-stone-100">問：如何開啟今日的智慧與行動？</h3>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <button id="btn-save-history" type="button" class="px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-stone-700 border border-stone-700 text-xs font-medium text-stone-200 transition">收藏手札</button>
                 <button id="btn-copy-summary" type="button" class="px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-stone-700 border border-stone-700 text-xs font-medium text-stone-200 transition">複製摘要</button>
+                <button id="btn-copy-ai-prompt" type="button" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-ink-950 text-xs font-semibold transition shadow-sm">一鍵複製給外部 AI 解卦</button>
               </div>
             </div>
 
@@ -263,18 +264,38 @@
               <p id="res-zhuxi-rule" class="text-sm text-stone-200 leading-relaxed"></p>
             </div>
 
+            <!-- Tailored Plain-Language Reading -->
+            <div class="rounded-xl bg-ink-950/75 border border-gold-500/35 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-xs font-semibold tracking-wider text-gold-300 uppercase">針對您問題的白話直解</h4>
+                <span id="res-topic-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-gold-500/15 text-gold-300 border border-gold-500/30">綜合決策</span>
+              </div>
+              <p id="res-tailored-direct" class="text-sm text-stone-100 leading-relaxed font-medium"></p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div class="rounded-lg bg-ink-900/90 border border-stone-800 p-3 space-y-1">
+                  <div class="text-gold-400 font-semibold">局勢演變（本卦 → 之卦）</div>
+                  <p id="res-trend-plain" class="text-stone-300 leading-relaxed"></p>
+                </div>
+                <div class="rounded-lg bg-ink-900/90 border border-stone-800 p-3 space-y-1">
+                  <div class="text-gold-400 font-semibold">動爻時機與行動建議</div>
+                  <p id="res-yao-stage" class="text-stone-300 leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+
             <!-- Classical Texts & Modern Insights -->
             <div class="space-y-4">
               <div class="rounded-xl bg-ink-950/60 border border-stone-800/80 p-4 space-y-2.5">
-                <h4 class="text-xs font-semibold tracking-wider text-gold-400 uppercase">《周易》經傳原文</h4>
+                <h4 class="text-xs font-semibold tracking-wider text-gold-400 uppercase">《周易》經傳原文與白話註解</h4>
                 <div class="text-sm leading-relaxed space-y-1.5">
                   <p><span class="text-stone-400 font-medium">【卦辭】</span><span id="res-guaci" class="font-classical text-stone-100"></span></p>
                   <p><span class="text-stone-400 font-medium">【大象】</span><span id="res-xiangci" class="font-classical text-stone-200"></span></p>
                 </div>
+                <div id="res-glossary" class="flex flex-wrap gap-1.5 pt-1"></div>
               </div>
 
               <div class="rounded-xl bg-ink-950/60 border border-stone-800/80 p-4 space-y-2">
-                <h4 class="text-xs font-semibold tracking-wider text-gold-400 uppercase">白話核心啟示與決策參考</h4>
+                <h4 class="text-xs font-semibold tracking-wider text-gold-400 uppercase">本卦核心啟示與各面向參考</h4>
                 <p id="res-modern" class="text-sm text-stone-200 leading-relaxed"></p>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
                   <div class="rounded-lg bg-ink-900 border border-stone-800 p-2.5">
@@ -289,6 +310,25 @@
                     <div class="text-[11px] text-stone-400">時運・吉凶傾向</div>
                     <div id="res-advice-fortune" class="text-xs text-stone-200 mt-1 leading-relaxed"></div>
                   </div>
+                </div>
+              </div>
+
+              <!-- External AI Consultation Box -->
+              <div class="rounded-xl bg-ink-950/70 border border-stone-800 p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h4 class="text-xs font-semibold tracking-wider text-gold-400 uppercase">匯出至外部 AI 深度諮詢</h4>
+                    <p class="text-[11px] text-stone-400 mt-0.5">點擊下方任一平台會自動複製完整卦象與問題提示詞，開啟後直接貼上即可請 AI 深入解析</p>
+                  </div>
+                  <button id="btn-toggle-prompt-preview" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-ink-800 hover:bg-stone-700 text-stone-300 transition">檢視 / 編輯提示詞</button>
+                </div>
+                <div id="ai-prompt-preview-wrap" class="hidden space-y-2">
+                  <textarea id="ai-prompt-textarea" rows="6" class="w-full rounded-lg bg-ink-900 border border-stone-700 p-3 text-xs text-stone-200 leading-relaxed focus:border-gold-400 focus:outline-none"></textarea>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" data-ai-url="https://gemini.google.com/app" class="ai-launch-btn px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-gold-500/20 border border-stone-700 hover:border-gold-500/50 text-xs font-medium text-stone-200 hover:text-gold-300 transition">複製並開啟 Gemini</button>
+                  <button type="button" data-ai-url="https://chatgpt.com/" class="ai-launch-btn px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-gold-500/20 border border-stone-700 hover:border-gold-500/50 text-xs font-medium text-stone-200 hover:text-gold-300 transition">複製並開啟 ChatGPT</button>
+                  <button type="button" data-ai-url="https://claude.ai/new" class="ai-launch-btn px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-gold-500/20 border border-stone-700 hover:border-gold-500/50 text-xs font-medium text-stone-200 hover:text-gold-300 transition">複製並開啟 Claude</button>
                 </div>
               </div>
 
@@ -785,6 +825,124 @@
       applyDivinationResult(yaos, `梅花易數（數 ${n1}、${n2}・動 ${YAO_NAMES[mRem - 1]}）`);
     }
 
+
+    // ==================== 4.5 白話情境解讀與 AI 提示詞引擎 ====================
+    const CLASSICAL_GLOSSARY = [
+      { term: '元', desc: '元：開端、大善、根本動力' },
+      { term: '亨', desc: '亨：通達、順利進行' },
+      { term: '利', desc: '利：適宜、有利於' },
+      { term: '貞', desc: '貞：守正、堅定持守原則' },
+      { term: '利涉大川', desc: '利涉大川：適合跨越重大難關或遠行開創' },
+      { term: '不利涉大川', desc: '不利涉大川：暫時不宜冒險跨界或強行推進' },
+      { term: '无咎', desc: '无咎：沒有過失、不會被怪罪（平安過關）' },
+      { term: '悔亡', desc: '悔亡：懊悔與遺憾將會消散' },
+      { term: '利見大人', desc: '利見大人：適合向有經驗的前輩、主管或貴人求助' },
+      { term: '小往大來', desc: '小往大來：小的付出換來大的收穫與好運' },
+      { term: '大往小來', desc: '大往小來：付出多而回收少，宜保守節流' },
+      { term: '君子', desc: '君子：代表行事端正、有格局的當事人（您自己）' }
+    ];
+
+    const YAO_STAGE_DESC = [
+      '初爻（萌芽階段）：事情剛起步、還在打基礎或觀察期，宜低調準備，不宜過早攤牌或大舉投入。',
+      '二爻（發展階段）：已有一定基礎與內在條件，適合透過實力與誠意獲得支持，穩健推進。',
+      '三爻（轉折關口）：處於內外交替的關鍵位置，變數與壓力較多，須特別注意溝通分寸與風險控管。',
+      '四爻（接近核心）：距離決策核心或目標很近，但伴隨顧忌與考驗，宜謹慎配合、多請益再行動。',
+      '五爻（主導高峰）：居於尊位與核心主導地位，只要方向正確、秉持正道，最容易發揮影響力並有所成。',
+      '上爻（收尾極限）：事情已發展到高點或尾聲，須防「物極必反」，宜懂得見好就收、準備下一階段轉型。'
+    ];
+
+    function detectQuestionTopic(q) {
+      if (/工作|職|跳槽|離職|創業|升遷|面試|公司|事業|專案|老闆|同事/.test(q)) {
+        return { key: 'career', label: '事業・職場決策' };
+      }
+      if (/感情|愛|婚姻|分手|復合|對象|曖昧|伴侶|桃花|夫妻|朋友|人際/.test(q)) {
+        return { key: 'love', label: '感情・人際關係' };
+      }
+      if (/錢|財|投資|股票|買房|合約|生意|合夥|賺|虧|理財|資金/.test(q)) {
+        return { key: 'finance', label: '財務・投資合作' };
+      }
+      if (/考|學|讀書|留學|證照|論文|進修/.test(q)) {
+        return { key: 'study', label: '學業・進修考試' };
+      }
+      return { key: 'general', label: '綜合運勢・決策指引' };
+    }
+
+    function buildTailoredReading(question, mainHex, changedHex, yaos, zhuxi) {
+      const topic = detectQuestionTopic(question);
+      let topicLine = mainHex.fortune;
+      if (topic.key === 'career') topicLine = mainHex.career;
+      else if (topic.key === 'love') topicLine = mainHex.love;
+      else if (topic.key === 'finance') topicLine = `${mainHex.career}（財運建議：${mainHex.fortune}）`;
+      else if (topic.key === 'study') topicLine = `學習與考運方面，此卦提醒「${mainHex.keyword}」：${mainHex.career}`;
+
+      const direct = `針對您問的「${question}」，本卦為【${mainHex.fullName}（${mainHex.keyword}）】。用白話來說：${mainHex.modern} 就「${topic.label}」而言，核心建議是——${topicLine}`;
+
+      let trend = '';
+      if (mainHex.id === changedHex.id) {
+        trend = `本次無動爻，代表局勢暫時穩定在【${mainHex.fullName}】的狀態，短期內不會劇烈翻盤，重點在於把本卦的態度「${mainHex.keyword}」落實到位。`;
+      } else {
+        trend = `事情目前的起點是【${mainHex.fullName}】（${mainHex.keyword}），但隨著條件推進，未來將轉向【${changedHex.fullName}】（${changedHex.keyword}）。這意味著後勢會呈現「${changedHex.modern.slice(0, 42)}…」的發展，建議提早為這個轉變做好準備。`;
+      }
+
+      const movingIdx = [];
+      yaos.forEach((v, i) => { if (v === 6 || v === 9) movingIdx.push(i); });
+      let yaoStage = '';
+      if (movingIdx.length === 0) {
+        yaoStage = '六爻皆靜，目前沒有單一突出的變動點，請直接以【本卦】的整體卦義作為行動主軸，穩步處理即可。';
+      } else if (movingIdx.length === 1) {
+        yaoStage = `唯一變動落在「${YAO_NAMES[movingIdx[0]]}」：${YAO_STAGE_DESC[movingIdx[0]]}`;
+      } else if (movingIdx.length <= 3) {
+        const primaryIdx = movingIdx.length === 2 ? movingIdx[1] : movingIdx[movingIdx.length - 1];
+        yaoStage = `共有 ${movingIdx.length} 個動爻（${movingIdx.map(i => YAO_NAMES[i]).join('、')}），代表局勢正處於多方拉扯或快速變化期。其中最關鍵的階段為${YAO_STAGE_DESC[primaryIdx]}`;
+      } else {
+        yaoStage = `共有 ${movingIdx.length} 個動爻，變動幅度極大，表示舊格局正在大幅重組，請直接把重心放在【之卦：${changedHex.fullName}】的最終走向（${changedHex.fortune}）。`;
+      }
+
+      return { topic, direct, trend, yaoStage };
+    }
+
+    function buildAIPrompt(r) {
+      const mLower = TRIGRAMS[r.mainHex.bits.slice(0, 3)];
+      const mUpper = TRIGRAMS[r.mainHex.bits.slice(3, 6)];
+      const cLower = TRIGRAMS[r.changedHex.bits.slice(0, 3)];
+      const cUpper = TRIGRAMS[r.changedHex.bits.slice(3, 6)];
+      const yaoLinesText = [...r.yaos].map((v, i) => {
+        const name = YAO_NAMES[i];
+        const desc = { 6: '老陰（陰爻動，將變為陽）', 7: '少陽（陽爻靜）', 8: '少陰（陰爻靜）', 9: '老陽（陽爻動，將變為陰）' }[v];
+        return `- ${name}：${desc}`;
+      }).reverse().join('\n');
+
+      return `你是一位精通《周易》義理與象數占卜的易經導師。請根據以下完整的起卦紀錄，為我進行深入、白話且高度貼近問題情境的解卦分析：
+
+【占卜基本資訊】
+- 所問之事：${r.question}
+- 占卜時間：${r.timeStr}
+- 起卦方式：${r.methodLabel}
+
+【卦象結構】
+- 本卦：第 ${r.mainHex.id} 卦《${r.mainHex.fullName}》（${mUpper.nature}上${mLower.nature}下／${mUpper.name}上${mLower.name}下）
+  - 卦辭：${r.mainHex.guaci}
+  - 大象：${r.mainHex.xiangci}
+- 之卦（變卦）：第 ${r.changedHex.id} 卦《${r.changedHex.fullName}》（${cUpper.nature}上${cLower.nature}下）
+  - 之卦卦辭：${r.changedHex.guaci}
+- 互卦（內在過程）：《${r.rel.hu.fullName}》
+- 錯卦（對立反思）：《${r.rel.cuo.fullName}》
+- 綜卦（換位思考）：《${r.rel.zong.fullName}》
+
+【六爻明細（由上爻至初爻）】
+${yaoLinesText}
+
+【朱熹《易學啟蒙》斷卦重點】
+${r.zhuxi.text}
+
+【請你依以下架構為我詳細解答】
+1. **一句話結論**：針對「${r.question}」，目前的整體吉凶傾向與核心答案是什麼（宜進、宜守或宜退）？
+2. **本卦現況剖析**：用白話解釋《${r.mainHex.fullName}》如何反映我目前的處境與盲點。
+3. **動爻與變卦轉折**：重點解析本次動爻的爻辭原意，以及從《${r.mainHex.fullName}》演變到《${r.changedHex.fullName}》會發生什麼轉折。
+4. **互錯綜延伸提醒**：結合互卦／錯卦／綜卦，提醒我沒注意到的潛在風險或換位思考的角度。
+5. **具體可行建議**：給我 3 個可以直接執行的下一步行動建議與時間節奏提醒。`;
+    }
+
     function applyDivinationResult(yaos, methodLabel, customQuestion = null, customTime = null) {
       const qInput = document.getElementById('question-input').value.trim();
       const question = customQuestion || (qInput || '今日運勢與處事指引');
@@ -821,12 +979,27 @@
       document.getElementById('res-moving-count').textContent = `${zhuxi.count} 個動爻`;
       document.getElementById('res-zhuxi-rule').textContent = zhuxi.text;
 
+      const tailored = buildTailoredReading(question, mainHex, changedHex, yaos, zhuxi);
+      document.getElementById('res-topic-badge').textContent = tailored.topic.label;
+      document.getElementById('res-tailored-direct').textContent = tailored.direct;
+      document.getElementById('res-trend-plain').textContent = tailored.trend;
+      document.getElementById('res-yao-stage').textContent = tailored.yaoStage;
+
       document.getElementById('res-guaci').textContent = mainHex.guaci;
       document.getElementById('res-xiangci').textContent = mainHex.xiangci;
+
+      const glossaryEl = document.getElementById('res-glossary');
+      const combinedText = mainHex.guaci + ' ' + mainHex.xiangci;
+      const matchedTerms = CLASSICAL_GLOSSARY.filter(g => combinedText.includes(g.term)).slice(0, 5);
+      glossaryEl.innerHTML = matchedTerms.map(g => `<span class="text-[11px] px-2 py-0.5 rounded bg-ink-900 border border-stone-800 text-stone-300">${g.desc}</span>`).join('');
+
       document.getElementById('res-modern').textContent = mainHex.modern;
       document.getElementById('res-advice-career').textContent = mainHex.career;
       document.getElementById('res-advice-love').textContent = mainHex.love;
       document.getElementById('res-advice-fortune').textContent = mainHex.fortune;
+
+      const promptBox = document.getElementById('ai-prompt-textarea');
+      if (promptBox) promptBox.value = buildAIPrompt(state.currentResult);
 
       const btnHu = document.getElementById('btn-rel-hu');
       const btnCuo = document.getElementById('btn-rel-cuo');
@@ -1116,7 +1289,7 @@
       // Sample Questions
       document.querySelectorAll('.sample-q').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.getElementById('question-input').value = btn.textContent;
+          const qi = document.getElementById('question-input'); qi.value = btn.textContent; qi.dispatchEvent(new Event('input'));
         });
       });
 
@@ -1179,23 +1352,60 @@
         showToast('已收藏至「卜卦手札」');
       });
 
+      function copyTextWithFeedback(txt, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast(msg)).catch(() => fallbackCopy(txt, msg));
+        } else {
+          fallbackCopy(txt, msg);
+        }
+      }
+
       document.getElementById('btn-copy-summary').addEventListener('click', () => {
         if (!state.currentResult) return;
         const r = state.currentResult;
-        const txt = `【周易占卜】\n問題：${r.question}\n時間：${r.timeStr}（${r.methodLabel}）\n本卦：${r.mainHex.unicode} ${r.mainHex.fullName}（${r.mainHex.keyword}）\n之卦：${r.changedHex.unicode} ${r.changedHex.fullName}\n斷卦：${r.zhuxi.text}\n卦辭：${r.mainHex.guaci}\n大象：${r.mainHex.xiangci}\n啟示：${r.mainHex.modern}`;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).then(() => showToast('已複製解卦摘要')).catch(() => fallbackCopy(txt));
-        } else {
-          fallbackCopy(txt);
-        }
+        const txt = `【周易占卜】\n問題：${r.question}\n時間：${r.timeStr}（${r.methodLabel}）\n本卦：${r.mainHex.fullName}（${r.mainHex.keyword}）\n之卦：${r.changedHex.fullName}\n斷卦：${r.zhuxi.text}\n卦辭：${r.mainHex.guaci}\n大象：${r.mainHex.xiangci}\n啟示：${r.mainHex.modern}`;
+        copyTextWithFeedback(txt, '已複製解卦摘要');
       });
 
-      function fallbackCopy(text) {
+      document.getElementById('btn-copy-ai-prompt').addEventListener('click', () => {
+        if (!state.currentResult) return;
+        const promptText = document.getElementById('ai-prompt-textarea').value || buildAIPrompt(state.currentResult);
+        copyTextWithFeedback(promptText, '已複製完整 AI 解卦提示詞！');
+      });
+
+      document.getElementById('btn-toggle-prompt-preview').addEventListener('click', () => {
+        const wrap = document.getElementById('ai-prompt-preview-wrap');
+        wrap.classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('.ai-launch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!state.currentResult) return;
+          const promptText = document.getElementById('ai-prompt-textarea').value || buildAIPrompt(state.currentResult);
+          copyTextWithFeedback(promptText, '已複製提示詞！請在新分頁直接貼上發問');
+          const url = btn.getAttribute('data-ai-url');
+          if (url) window.open(url, '_blank', 'noopener,noreferrer');
+        });
+      });
+
+      // Live re-tailor reading if user edits question after casting
+      document.getElementById('question-input').addEventListener('input', (e) => {
+        if (!state.currentResult) return;
+        const val = e.target.value.trim() || '今日運勢與處事指引';
+        state.currentResult.question = val;
+        document.getElementById('res-question').textContent = `問：${val}`;
+        const tailored = buildTailoredReading(val, state.currentResult.mainHex, state.currentResult.changedHex, state.currentResult.yaos, state.currentResult.zhuxi);
+        document.getElementById('res-topic-badge').textContent = tailored.topic.label;
+        document.getElementById('res-tailored-direct').textContent = tailored.direct;
+        document.getElementById('ai-prompt-textarea').value = buildAIPrompt(state.currentResult);
+      });
+
+      function fallbackCopy(text, msg = '已複製解卦摘要') {
         const ta = document.createElement('textarea');
         ta.value = text;
         document.body.appendChild(ta);
         ta.select();
-        try { document.execCommand('copy'); showToast('已複製解卦摘要'); } catch (e) {}
+        try { document.execCommand('copy'); showToast(msg); } catch (e) {}
         document.body.removeChild(ta);
       }
 
