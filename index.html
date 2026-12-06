@@ -135,6 +135,15 @@
               <span class="text-[11px] text-stone-400">初筮告，再三瀆</span>
             </div>
 
+            <!-- Active Follow-up Chain Banner -->
+            <div id="chain-active-banner" class="hidden rounded-xl bg-gold-500/10 border border-gold-500/40 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-gold-300">延續追問模式（承接前卦脈絡）</span>
+                <button id="btn-end-chain" type="button" class="text-[11px] px-2 py-0.5 rounded bg-ink-900 hover:bg-stone-800 border border-stone-700 text-stone-300 transition">開啟新主題</button>
+              </div>
+              <div id="chain-active-list" class="text-[11px] text-stone-300 space-y-1"></div>
+            </div>
+
             <div>
               <label for="question-input" class="block text-xs font-medium text-stone-400 mb-1.5">所問之事（建議具體明確）</label>
               <input id="question-input" type="text" placeholder="例如：近期是否適合轉換跑道？" class="w-full rounded-xl bg-ink-950 border border-stone-700/80 focus:border-gold-400 focus:outline-none px-3.5 py-2.5 text-sm text-stone-100 placeholder-stone-500 transition" />
@@ -220,6 +229,7 @@
                 <h3 id="res-question" class="font-classical text-xl font-bold text-stone-100">問：如何開啟今日的智慧與行動？</h3>
               </div>
               <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-continue-chain" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-xs font-semibold text-amber-300 transition">延續追問</button>
                 <button id="btn-save-history" type="button" class="px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-stone-700 border border-stone-700 text-xs font-medium text-stone-200 transition">收藏手札</button>
                 <button id="btn-copy-summary" type="button" class="px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-stone-700 border border-stone-700 text-xs font-medium text-stone-200 transition">複製摘要</button>
                 <button id="btn-copy-ai-prompt" type="button" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-ink-950 text-xs font-semibold transition shadow-sm">一鍵複製給外部 AI 解卦</button>
@@ -262,6 +272,19 @@
                 <span id="res-moving-count" class="text-xs px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-300"></span>
               </div>
               <p id="res-zhuxi-rule" class="text-sm text-stone-200 leading-relaxed"></p>
+            </div>
+
+            <!-- Follow-up Chain Timeline Panel -->
+            <div id="res-chain-panel" class="hidden rounded-xl bg-ink-950/80 border border-amber-500/35 p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-xs font-semibold tracking-wider text-amber-300 uppercase">承先啟後・連續問卦脈絡</h4>
+                <span id="res-chain-count" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30"></span>
+              </div>
+              <div id="res-chain-timeline" class="space-y-2"></div>
+              <div class="rounded-lg bg-ink-900/90 border border-stone-800 p-3 space-y-1">
+                <div class="text-xs font-semibold text-gold-300">前後卦象連動影響（承先啟後解析）</div>
+                <p id="res-chain-synthesis" class="text-xs text-stone-200 leading-relaxed"></p>
+              </div>
             </div>
 
             <!-- Tailored Plain-Language Reading -->
@@ -580,6 +603,7 @@
       coinYaos: [],   // array of { val: 6|7|8|9, coins: [2|3, 2|3, 2|3] } from bottom(0) to top(5)
       manualYaos: [7, 7, 7, 7, 7, 7], // default 乾為天
       currentResult: null,
+      activeChain: [], // array of prior steps { question, timeStr, methodLabel, yaos, mainId, changedId }
       libFilter: 'all',
       libSearch: '',
       baguaMode: 'xiantian',
@@ -901,6 +925,70 @@
       return { topic, direct, trend, yaoStage };
     }
 
+
+    function analyzeChainLink(prevStep, currHex, currChangedHex) {
+      const prevMain = HEX_BY_ID[prevStep.mainId];
+      const prevChanged = HEX_BY_ID[prevStep.changedId];
+      const pUpper = TRIGRAMS[prevChanged.bits.slice(3, 6)];
+      const cUpper = TRIGRAMS[currHex.bits.slice(3, 6)];
+      const sameTrend = prevChanged.id === currHex.id;
+
+      let relationText = '';
+      if (sameTrend) {
+        relationText = `前問《${prevMain.fullName}》的變化趨向（${prevChanged.fullName}）正好與本次起出的《${currHex.fullName}》完全吻合，顯示前後兩問氣場高度連貫，事情正完全沿著前卦預示的軌道推進。`;
+      } else {
+        relationText = `前問從《${prevMain.fullName}》走向《${prevChanged.fullName}》（外卦屬${pUpper.element}・${pUpper.nature}），而本次追問起出《${currHex.fullName}》（外卦屬${cUpper.element}・${cUpper.nature}），再轉向《${currChangedHex.fullName}》。這代表事情在延續前勢的同時，加入了「${currHex.keyword}」的新變數，建議以前卦的「${prevChanged.keyword}」為底氣，並依本卦「${currHex.keyword}」調整應對策略。`;
+      }
+      return relationText;
+    }
+
+    function renderChainUI(chain) {
+      const banner = document.getElementById('chain-active-banner');
+      const bannerList = document.getElementById('chain-active-list');
+      if (state.activeChain.length > 0) {
+        banner.classList.remove('hidden');
+        bannerList.innerHTML = state.activeChain.map((step, idx) => {
+          const m = HEX_BY_ID[step.mainId];
+          const c = HEX_BY_ID[step.changedId];
+          return `<div>第 ${idx + 1} 問：${step.question}（${m.fullName}${m.id !== c.id ? ' → ' + c.fullName : ''}）</div>`;
+        }).join('');
+      } else {
+        banner.classList.add('hidden');
+        bannerList.innerHTML = '';
+      }
+
+      const panel = document.getElementById('res-chain-panel');
+      const timeline = document.getElementById('res-chain-timeline');
+      const synthesis = document.getElementById('res-chain-synthesis');
+      const countBadge = document.getElementById('res-chain-count');
+
+      if (!chain || chain.length <= 1) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      panel.classList.remove('hidden');
+      countBadge.textContent = `共 ${chain.length} 卦連貫`;
+      timeline.innerHTML = chain.map((step, idx) => {
+        const m = HEX_BY_ID[step.mainId];
+        const c = HEX_BY_ID[step.changedId];
+        const isLast = idx === chain.length - 1;
+        return `
+          <div class="flex items-start gap-2.5 p-2.5 rounded-lg ${isLast ? 'bg-amber-500/10 border border-amber-500/35' : 'bg-ink-900/70 border border-stone-800'}">
+            <span class="text-[11px] font-bold px-1.5 py-0.5 rounded ${isLast ? 'bg-amber-400 text-ink-950' : 'bg-stone-800 text-stone-300'} shrink-0">第${idx + 1}問</span>
+            <div class="min-w-0 flex-1 text-xs">
+              <div class="font-medium text-stone-100 truncate">${step.question}</div>
+              <div class="text-stone-400 mt-0.5">本卦：${m.fullName} ${m.id !== c.id ? `→ 之卦：${c.fullName}` : '（無變卦）'} ｜ ${step.methodLabel}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const prevStep = chain[chain.length - 2];
+      const currStep = chain[chain.length - 1];
+      synthesis.textContent = analyzeChainLink(prevStep, HEX_BY_ID[currStep.mainId], HEX_BY_ID[currStep.changedId]);
+    }
+
     function buildAIPrompt(r) {
       const mLower = TRIGRAMS[r.mainHex.bits.slice(0, 3)];
       const mUpper = TRIGRAMS[r.mainHex.bits.slice(3, 6)];
@@ -912,7 +1000,20 @@
         return `- ${name}：${desc}`;
       }).reverse().join('\n');
 
-      return `你是一位精通《周易》義理與象數占卜的易經導師。請根據以下完整的起卦紀錄，為我進行深入、白話且高度貼近問題情境的解卦分析：
+      let chainSection = '';
+      if (r.chain && r.chain.length > 1) {
+        const priorText = r.chain.slice(0, -1).map((step, idx) => {
+          const pm = HEX_BY_ID[step.mainId];
+          const pc = HEX_BY_ID[step.changedId];
+          return `  - 第 ${idx + 1} 問「${step.question}」（${step.timeStr}）：本卦《${pm.fullName}》（${pm.guaci}）→ 之卦《${pc.fullName}》（${pc.guaci}）`;
+        }).join('\n');
+        chainSection = `\n【承先啟後・先前相關占卜脈絡】\n這是同一件事的延續追問，先前已卜得以下卦象，請務必將前後卦象串聯起來分析彼此影響：\n${priorText}\n`;
+      }
+      const chainInstruction = (r.chain && r.chain.length > 1)
+        ? `\n6. **承先啟後與前後卦連動分析**：請明確比較前面幾卦與本次最新一卦之間的關係（前卦的之卦如何鋪墊出後卦的處境、事情是順勢推進還是出現轉折警訊），說明兩者互相造成的影響。`
+        : '';
+
+      return `你是一位精通《周易》義理與象數占卜的易經導師。請根據以下完整的起卦紀錄，為我進行深入、白話且高度貼近問題情境的解卦分析：${chainSection}
 
 【占卜基本資訊】
 - 所問之事：${r.question}
@@ -940,10 +1041,10 @@ ${r.zhuxi.text}
 2. **本卦現況剖析**：用白話解釋《${r.mainHex.fullName}》如何反映我目前的處境與盲點。
 3. **動爻與變卦轉折**：重點解析本次動爻的爻辭原意，以及從《${r.mainHex.fullName}》演變到《${r.changedHex.fullName}》會發生什麼轉折。
 4. **互錯綜延伸提醒**：結合互卦／錯卦／綜卦，提醒我沒注意到的潛在風險或換位思考的角度。
-5. **具體可行建議**：給我 3 個可以直接執行的下一步行動建議與時間節奏提醒。`;
+5. **具體可行建議**：給我 3 個可以直接執行的下一步行動建議與時間節奏提醒。${chainInstruction}`;
     }
 
-    function applyDivinationResult(yaos, methodLabel, customQuestion = null, customTime = null) {
+    function applyDivinationResult(yaos, methodLabel, customQuestion = null, customTime = null, customChain = null) {
       const qInput = document.getElementById('question-input').value.trim();
       const question = customQuestion || (qInput || '今日運勢與處事指引');
       const timeStr = customTime || new Date().toLocaleString('zh-TW', { hour12: false });
@@ -955,7 +1056,11 @@ ${r.zhuxi.text}
       const rel = getHexRelations(mainBits);
       const zhuxi = getZhuXiRule(yaos, mainHex, changedHex);
 
-      state.currentResult = { yaos, methodLabel, question, timeStr, mainHex, changedHex, rel, zhuxi };
+      const stepRecord = { question, timeStr, methodLabel, yaos: [...yaos], mainId: mainHex.id, changedId: changedHex.id };
+      const chain = customChain ? customChain : [...state.activeChain, stepRecord];
+
+      state.currentResult = { yaos, methodLabel, question, timeStr, mainHex, changedHex, rel, zhuxi, chain };
+      renderChainUI(chain);
 
       // Render UI
       document.getElementById('res-method-badge').textContent = methodLabel;
@@ -1210,6 +1315,7 @@ ${r.zhuxi.text}
               <span>${item.timeStr}</span>
               <span>•</span>
               <span class="text-gold-400">${item.methodLabel}</span>
+              ${item.chain && item.chain.length > 1 ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">連續脈絡 ${item.chain.length} 卦</span>` : ''}
             </div>
             <div class="font-classical font-bold text-stone-100 truncate">問：${item.question}</div>
             <div class="text-xs text-stone-300">本卦：${mHex.fullName} ${mHex.id !== cHex.id ? ` → 之卦：${cHex.fullName}` : '（無變卦）'}</div>
@@ -1220,7 +1326,9 @@ ${r.zhuxi.text}
           </div>
         `;
         card.querySelector('.hist-load').addEventListener('click', () => {
-          applyDivinationResult(item.yaos, item.methodLabel, item.question, item.timeStr);
+          const restoredChain = item.chain && item.chain.length > 0 ? item.chain : null;
+          state.activeChain = restoredChain && restoredChain.length > 1 ? restoredChain.slice(0, -1) : [];
+          applyDivinationResult(item.yaos, item.methodLabel, item.question, item.timeStr, restoredChain);
           switchTab('divination');
           showToast('已載入該筆占卜紀錄');
         });
@@ -1336,6 +1444,38 @@ ${r.zhuxi.text}
         showToast('已依自訂六爻完成解卦');
       });
 
+      // Follow-up Chain Controls
+      document.getElementById('btn-continue-chain').addEventListener('click', () => {
+        if (!state.currentResult) return;
+        const r = state.currentResult;
+        state.activeChain = r.chain ? [...r.chain] : [{
+          question: r.question,
+          timeStr: r.timeStr,
+          methodLabel: r.methodLabel,
+          yaos: [...r.yaos],
+          mainId: r.mainHex.id,
+          changedId: r.changedHex.id
+        }];
+        state.coinYaos = [];
+        renderCoinsStage([3, 2, 3], false);
+        renderCoinProgress();
+        document.getElementById('coin-status').textContent = '已承接前卦脈絡，請輸入追問問題後擲錢起卦';
+        const qi = document.getElementById('question-input');
+        qi.value = '';
+        qi.placeholder = `承接「${r.mainHex.fullName}」，想繼續追問什麼？`;
+        qi.focus();
+        renderChainUI(state.activeChain);
+        showToast('已進入延續追問模式！請輸入下一題並起卦');
+      });
+
+      document.getElementById('btn-end-chain').addEventListener('click', () => {
+        state.activeChain = [];
+        const qi = document.getElementById('question-input');
+        qi.placeholder = '例如：近期是否適合轉換跑道？';
+        renderChainUI(state.currentResult ? [state.currentResult.chain[state.currentResult.chain.length - 1]] : []);
+        showToast('已結束連續脈絡，可開始全新問卜');
+      });
+
       // Save & Copy
       document.getElementById('btn-save-history').addEventListener('click', () => {
         if (!state.currentResult) return;
@@ -1346,7 +1486,8 @@ ${r.zhuxi.text}
           methodLabel: r.methodLabel,
           yaos: r.yaos,
           mainId: r.mainHex.id,
-          changedId: r.changedHex.id
+          changedId: r.changedHex.id,
+          chain: r.chain || []
         });
         saveHistory();
         showToast('已收藏至「卜卦手札」');
