@@ -1,54 +1,305 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" class="dark">
+<html lang="zh-Hant" class="dark" style="background-color:#0b0d11;">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="周易占卜館" />
+  <meta name="theme-color" content="#0b0d11" />
   <title>周易 · 易經占卜與六十四卦研究館</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            ink: {
-              950: '#0b0d11',
-              900: '#11141b',
-              800: '#181d27',
-              700: '#232a38',
-            },
-            gold: {
-              300: '#f3d98b',
-              400: '#e2bd5b',
-              500: '#c9a23f',
-              600: '#a37e24',
-            },
-            paper: {
-              50: '#faf7f0',
-              100: '#f3ede0',
-              200: '#e6dcc8',
-            }
-          },
-          fontFamily: {
-            serif: ['"Noto Serif TC"', '"Songti TC"', '"PMingLiU"', 'serif'],
-            sans: ['"Inter"', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;700;900&display=swap');
+    *, *::before, *::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #292524; }
+    html { line-height: 1.5; -webkit-text-size-adjust: 100%; background-color: #0b0d11; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif; transition: background-color 0.2s ease, color 0.2s ease; }
+    button, input, textarea { font-family: inherit; color: inherit; background: transparent; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .font-classical { font-family: "Songti TC", "PMingLiU", "Noto Serif TC", Georgia, serif; }
 
-    body {
-      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
-      transition: background-color 0.25s ease, color 0.25s ease;
+    /* Layout & Display */
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .col-span-full { grid-column: 1 / -1; }
+    .items-start { align-items: flex-start; }
+    .items-center { align-items: center; }
+    .items-baseline { align-items: baseline; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .inset-0 { inset: 0; }
+    .top-0 { top: 0; }
+    .bottom-1 { bottom: 0.25rem; }
+    .bottom-5 { bottom: 1.25rem; }
+    .right-5 { right: 1.25rem; }
+    .z-30 { z-index: 30; }
+    .z-50 { z-index: 50; }
+    .min-h-screen { min-height: 100vh; }
+    .min-h-\[1\.25rem\] { min-height: 1.25rem; }
+    .min-w-0 { min-width: 0; }
+    .max-w-6xl { max-width: 72rem; }
+    .max-w-2xl { max-width: 42rem; }
+    .max-w-\[360px\] { max-width: 360px; }
+    .max-h-\[88vh\] { max-height: 88vh; }
+    .aspect-square { aspect-ratio: 1 / 1; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .-mt-2 { margin-top: -0.5rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+
+    /* Sizing */
+    .w-full { width: 100%; }
+    .w-2 { width: 0.5rem; }
+    .w-3 { width: 0.75rem; }
+    .w-3\.5 { width: 0.875rem; }
+    .w-6 { width: 1.5rem; }
+    .w-9 { width: 2.25rem; }
+    .w-10 { width: 2.5rem; }
+    .w-16 { width: 4rem; }
+    .w-20 { width: 5rem; }
+    .w-24 { width: 6rem; }
+    .h-0\.5 { height: 0.125rem; }
+    .h-1\.5 { height: 0.375rem; }
+    .h-2 { height: 0.5rem; }
+    .h-3\.5 { height: 0.875rem; }
+    .h-9 { height: 2.25rem; }
+    .h-16 { height: 4rem; }
+    .h-full { height: 100%; }
+
+    /* Spacing */
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-6 { gap: 1.5rem; }
+    .space-y-0\.5 > * + * { margin-top: 0.125rem; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .space-y-5 > * + * { margin-top: 1.25rem; }
+    .space-y-6 > * + * { margin-top: 1.5rem; }
+    .p-1 { padding: 0.25rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.2 { padding-top: 0.0625rem; padding-bottom: 0.0625rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .py-10 { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+    .py-12 { padding-top: 3rem; padding-bottom: 3rem; }
+    .pt-0\.5 { padding-top: 0.125rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pb-4 { padding-bottom: 1rem; }
+
+    /* Typography */
+    .text-\[9px\] { font-size: 9px; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .leading-none { line-height: 1; }
+    .leading-snug { line-height: 1.375; }
+    .leading-relaxed { line-height: 1.625; }
+    .leading-loose { line-height: 2; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .uppercase { text-transform: uppercase; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .line-clamp-1 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+
+    /* Colors */
+    .bg-ink-950 { background-color: #0b0d11; }
+    .bg-ink-950\/60 { background-color: rgba(11,13,17,0.6); }
+    .bg-ink-950\/70 { background-color: rgba(11,13,17,0.7); }
+    .bg-ink-950\/75 { background-color: rgba(11,13,17,0.75); }
+    .bg-ink-950\/80 { background-color: rgba(11,13,17,0.8); }
+    .bg-ink-950\/85 { background-color: rgba(11,13,17,0.88); }
+    .bg-ink-900 { background-color: #11141b; }
+    .bg-ink-900\/70 { background-color: rgba(17,20,27,0.7); }
+    .bg-ink-900\/90 { background-color: rgba(17,20,27,0.9); }
+    .bg-ink-800 { background-color: #181d27; }
+    .bg-stone-800 { background-color: #292524; }
+    .bg-stone-300 { background-color: #d6d3d1; }
+    .bg-stone-400 { background-color: #a8a29e; }
+    .bg-gold-400 { background-color: #e2bd5b; }
+    .bg-gold-500 { background-color: #c9a23f; }
+    .bg-gold-500\/10 { background-color: rgba(201,162,63,0.1); }
+    .bg-gold-500\/15 { background-color: rgba(201,162,63,0.15); }
+    .bg-gold-500\/20 { background-color: rgba(201,162,63,0.2); }
+    .bg-amber-400 { background-color: #fbbf24; }
+    .bg-amber-500\/10 { background-color: rgba(245,158,11,0.1); }
+    .bg-amber-500\/15 { background-color: rgba(245,158,11,0.15); }
+    .bg-amber-500\/20 { background-color: rgba(245,158,11,0.2); }
+    .bg-black\/75 { background-color: rgba(0,0,0,0.75); }
+    .bg-paper-50 { background-color: #faf7f0; }
+    .bg-paper-100 { background-color: #f3ede0; }
+    .bg-white { background-color: #ffffff; }
+
+    .text-ink-950 { color: #0b0d11; }
+    .text-stone-100 { color: #f5f5f4; }
+    .text-stone-200 { color: #e7e5e4; }
+    .text-stone-300 { color: #d6d3d1; }
+    .text-stone-400 { color: #a8a29e; }
+    .text-stone-500 { color: #78716c; }
+    .text-stone-600 { color: #57534e; }
+    .text-stone-700 { color: #44403c; }
+    .text-stone-800 { color: #292524; }
+    .text-stone-900 { color: #1c1917; }
+    .text-gold-300 { color: #f3d98b; }
+    .text-gold-300\/90 { color: rgba(243,217,139,0.9); }
+    .text-gold-400 { color: #e2bd5b; }
+    .text-amber-300 { color: #fcd34d; }
+    .text-amber-400 { color: #fbbf24; }
+    .text-red-300 { color: #fca5a5; }
+    .text-transparent { color: transparent; }
+    .placeholder-stone-500::placeholder { color: #78716c; }
+    .fill-ink-950 { fill: #0b0d11; }
+
+    /* Borders & Radius */
+    .border { border-width: 1px; }
+    .border-2 { border-width: 2px; }
+    .border-t { border-top-width: 1px; }
+    .border-b { border-bottom-width: 1px; }
+    .border-b-2 { border-bottom-width: 2px; }
+    .border-transparent { border-color: transparent; }
+    .border-stone-700 { border-color: #44403c; }
+    .border-stone-700\/80 { border-color: rgba(68,64,60,0.8); }
+    .border-stone-800 { border-color: #292524; }
+    .border-stone-800\/50 { border-color: rgba(41,37,36,0.5); }
+    .border-stone-800\/80 { border-color: rgba(41,37,36,0.8); }
+    .border-gold-400 { border-color: #e2bd5b; }
+    .border-gold-500\/30 { border-color: rgba(201,162,63,0.3); }
+    .border-gold-500\/35 { border-color: rgba(201,162,63,0.35); }
+    .border-gold-500\/40 { border-color: rgba(201,162,63,0.4); }
+    .border-amber-500\/30 { border-color: rgba(245,158,11,0.3); }
+    .border-amber-500\/35 { border-color: rgba(245,158,11,0.35); }
+    .border-amber-500\/40 { border-color: rgba(245,158,11,0.4); }
+    .border-red-500\/40 { border-color: rgba(239,68,68,0.4); }
+    .border-paper-200 { border-color: #e6dcc8; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-sm { border-radius: 0.125rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    /* Effects & Interactions */
+    .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.35); }
+    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.4); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.55); }
+    .backdrop-blur-md { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .backdrop-blur-sm { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    .opacity-0 { opacity: 0; }
+    .opacity-50 { opacity: 0.5; }
+    .opacity-100 { opacity: 1; }
+    .translate-y-0 { transform: translateY(0); }
+    .translate-y-3 { transform: translateY(0.75rem); }
+    .pointer-events-none { pointer-events: none; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-not-allowed { cursor: not-allowed; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .transition { transition: all 0.15s ease; }
+    .transition-all { transition: all 0.3s ease; }
+    .focus\:outline-none:focus { outline: none; }
+    .focus\:border-gold-400:focus { border-color: #e2bd5b; }
+    .hover\:bg-stone-700:hover { background-color: #44403c; }
+    .hover\:bg-stone-800:hover { background-color: #292524; }
+    .hover\:bg-ink-800:hover { background-color: #181d27; }
+    .hover\:bg-gold-400:hover { background-color: #e2bd5b; }
+    .hover\:bg-gold-500\/20:hover { background-color: rgba(201,162,63,0.2); }
+    .hover\:bg-gold-500\/30:hover { background-color: rgba(201,162,63,0.3); }
+    .hover\:bg-amber-500\/30:hover { background-color: rgba(245,158,11,0.3); }
+    .hover\:bg-red-500\/10:hover { background-color: rgba(239,68,68,0.1); }
+    .hover\:bg-red-500\/20:hover { background-color: rgba(239,68,68,0.2); }
+    .hover\:border-gold-500\/50:hover { border-color: rgba(201,162,63,0.5); }
+    .hover\:border-gold-500\/60:hover { border-color: rgba(201,162,63,0.6); }
+    .hover\:text-gold-300:hover { color: #f3d98b; }
+    .hover\:text-stone-100:hover { color: #f5f5f4; }
+    .hover\:text-stone-200:hover { color: #e7e5e4; }
+    .hover\:text-red-300:hover { color: #fca5a5; }
+    .bg-gradient-to-br { background-image: linear-gradient(to bottom right, var(--g-from, #f3d98b), var(--g-to, #b45309)); }
+    .from-amber-300 { --g-from: #fcd34d; }
+    .to-amber-700 { --g-to: #b45309; }
+    .from-stone-600 { --g-from: #57534e; }
+    .to-stone-900 { --g-to: #1c1917; }
+    .border-amber-200 { border-color: #fde68a; }
+    .border-gold-500\/60 { border-color: rgba(201,162,63,0.6); }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 640px) {
+      .sm\:block { display: block; }
+      .sm\:inline { display: inline; }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-center { align-items: center; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .sm\:py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+      .sm\:p-6 { padding-left: 1.5rem; padding-right: 1.5rem; padding-top: 1.5rem; padding-bottom: 1.5rem; }
+      .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+      .sm\:w-64 { width: 16rem; }
     }
-
-    .font-classical {
-      font-family: 'Noto Serif TC', 'Songti TC', serif;
+    @media (min-width: 768px) {
+      .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
-
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .lg\:col-span-5 { grid-column: span 5 / span 5; }
+      .lg\:col-span-6 { grid-column: span 6 / span 6; }
+      .lg\:col-span-7 { grid-column: span 7 / span 7; }
+    }
     @keyframes coinFlip {
       0% { transform: rotateY(0deg) scale(1); }
       50% { transform: rotateY(540deg) scale(1.12); }
@@ -1299,18 +1550,50 @@ ${r.zhuxi.text}
 
     // ==================== 8. 卜卦手札紀錄 ====================
 
+
+    // ==================== 3.5 iOS/iPadOS 雙重持久化引擎 (localStorage + IndexedDB) ====================
+    const IDB_NAME = 'iching_app_db';
+    const IDB_STORE = 'kv';
+    function idbSet(key, val) {
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE); };
+        req.onsuccess = () => {
+          try {
+            const tx = req.result.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(val, key);
+          } catch (e) {}
+        };
+      } catch (e) {}
+    }
+    function idbGet(key, cb) {
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE); };
+        req.onsuccess = () => {
+          try {
+            const tx = req.result.transaction(IDB_STORE, 'readonly');
+            const getReq = tx.objectStore(IDB_STORE).get(key);
+            getReq.onsuccess = () => cb(getReq.result);
+          } catch (e) {}
+        };
+      } catch (e) {}
+    }
+
     function saveSessionState() {
       try {
         if (!state.currentResult) return;
         const r = state.currentResult;
-        localStorage.setItem('iching_session_v1', JSON.stringify({
+        const payload = {
           yaos: r.yaos,
           methodLabel: r.methodLabel,
           question: r.question,
           timeStr: r.timeStr,
           chain: r.chain || [],
           activeChain: state.activeChain || []
-        }));
+        };
+        localStorage.setItem('iching_session_v1', JSON.stringify(payload));
+        idbSet('iching_session_v1', payload);
       } catch (e) {}
     }
 
@@ -1333,6 +1616,7 @@ ${r.zhuxi.text}
     function saveHistory() {
       try {
         localStorage.setItem('iching_history_v1', JSON.stringify(state.history));
+        idbSet('iching_history_v1', state.history);
       } catch (e) {}
       renderHistory();
     }
@@ -1615,8 +1899,18 @@ ${r.zhuxi.text}
       });
 
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && state.currentResult) {
-          saveSessionState();
+        if (state.currentResult) saveSessionState();
+      });
+      window.addEventListener('pagehide', () => {
+        if (state.currentResult) saveSessionState();
+        saveHistory();
+      });
+      window.addEventListener('blur', () => {
+        if (state.currentResult) saveSessionState();
+      });
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted && state.currentResult) {
+          renderHistory();
         }
       });
 
@@ -1724,6 +2018,22 @@ ${r.zhuxi.text}
       } catch (e) {}
       if (!restoredSession) {
         applyDivinationResult([7, 7, 7, 8, 8, 8], '預設示範（地天泰）', '如何開啟今日的智慧與行動？');
+        idbGet('iching_session_v1', (sess) => {
+          if (sess && Array.isArray(sess.yaos) && sess.yaos.length === 6) {
+            state.activeChain = Array.isArray(sess.activeChain) ? sess.activeChain : [];
+            if (sess.question) document.getElementById('question-input').value = sess.question;
+            applyDivinationResult(sess.yaos, sess.methodLabel, sess.question, sess.timeStr, sess.chain || null);
+          }
+        });
+      }
+      if (state.history.length === 0) {
+        idbGet('iching_history_v1', (hist) => {
+          if (Array.isArray(hist) && hist.length > 0) {
+            state.history = hist;
+            try { localStorage.setItem('iching_history_v1', JSON.stringify(hist)); } catch (e) {}
+            renderHistory();
+          }
+        });
       }
       renderLibrary();
       renderBaguaDiagram();
