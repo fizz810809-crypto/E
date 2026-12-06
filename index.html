@@ -341,7 +341,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h4 class="text-xs font-semibold tracking-wider text-gold-400 uppercase">匯出至外部 AI 深度諮詢</h4>
-                    <p class="text-[11px] text-stone-400 mt-0.5">點擊下方任一平台會自動複製完整卦象與問題提示詞，開啟後直接貼上即可請 AI 深入解析</p>
+                    <p class="text-[11px] text-stone-400 mt-0.5">建議先點上方「一鍵複製給外部 AI 解卦」，再自行切換到 Gemini / ChatGPT App 貼上，最不會被手機休眠卡住；系統已自動保存進度，回來即可直接接續追問</p>
                   </div>
                   <button id="btn-toggle-prompt-preview" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-ink-800 hover:bg-stone-700 text-stone-300 transition">檢視 / 編輯提示詞</button>
                 </div>
@@ -349,9 +349,9 @@
                   <textarea id="ai-prompt-textarea" rows="6" class="w-full rounded-lg bg-ink-900 border border-stone-700 p-3 text-xs text-stone-200 leading-relaxed focus:border-gold-400 focus:outline-none"></textarea>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                  <button type="button" data-ai-url="https://gemini.google.com/app" class="ai-launch-btn px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-gold-500/20 border border-stone-700 hover:border-gold-500/50 text-xs font-medium text-stone-200 hover:text-gold-300 transition">複製並開啟 Gemini</button>
-                  <button type="button" data-ai-url="https://chatgpt.com/" class="ai-launch-btn px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-gold-500/20 border border-stone-700 hover:border-gold-500/50 text-xs font-medium text-stone-200 hover:text-gold-300 transition">複製並開啟 ChatGPT</button>
-                  <button type="button" data-ai-url="https://claude.ai/new" class="ai-launch-btn px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-gold-500/20 border border-stone-700 hover:border-gold-500/50 text-xs font-medium text-stone-200 hover:text-gold-300 transition">複製並開啟 Claude</button>
+                  <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="ai-launch-link px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-gold-500/20 border border-stone-700 hover:border-gold-500/50 text-xs font-medium text-stone-200 hover:text-gold-300 transition inline-block">複製並開啟 Gemini</a>
+                  <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="ai-launch-link px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-gold-500/20 border border-stone-700 hover:border-gold-500/50 text-xs font-medium text-stone-200 hover:text-gold-300 transition inline-block">複製並開啟 ChatGPT</a>
+                  <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" class="ai-launch-link px-3 py-1.5 rounded-lg bg-ink-800 hover:bg-gold-500/20 border border-stone-700 hover:border-gold-500/50 text-xs font-medium text-stone-200 hover:text-gold-300 transition inline-block">複製並開啟 Claude</a>
                 </div>
               </div>
 
@@ -450,10 +450,17 @@
       <div class="rounded-2xl bg-ink-900 border border-stone-800 p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-classical text-xl font-bold text-gold-300">卜卦手札・歷史紀錄</h2>
-            <p class="text-xs text-stone-400 mt-0.5">紀錄僅保存在您目前的瀏覽器裝置中</p>
+            <h2 class="font-classical text-xl font-bold text-gold-300">卜卦手札・歷史查詢與接續追問</h2>
+            <p class="text-xs text-stone-400 mt-0.5">每次起卦會自動保存於此裝置中，重開網頁也能隨時查詢或接續追問</p>
           </div>
           <button id="btn-clear-history" type="button" class="px-3 py-1.5 rounded-lg border border-red-500/40 text-xs font-medium text-red-300 hover:bg-red-500/10 transition">清空全部紀錄</button>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="history-search" type="search" placeholder="搜尋過往問題或卦名（如：工作、泰、坎）..." class="flex-1 rounded-xl bg-ink-950 border border-stone-700 px-3.5 py-2 text-sm text-stone-100 placeholder-stone-500 focus:border-gold-400 focus:outline-none" />
+          <div class="flex gap-1.5">
+            <button type="button" data-hist-filter="all" class="hist-filter px-3 py-2 rounded-lg text-xs font-medium bg-gold-500/20 text-gold-300 border border-gold-500/40 transition">全部</button>
+            <button type="button" data-hist-filter="chain" class="hist-filter px-3 py-2 rounded-lg text-xs font-medium bg-ink-950 text-stone-400 border border-stone-800 hover:text-stone-200 transition">僅看連續脈絡</button>
+          </div>
         </div>
         <div id="history-list" class="space-y-3"></div>
       </div>
@@ -606,6 +613,8 @@
       activeChain: [], // array of prior steps { question, timeStr, methodLabel, yaos, mainId, changedId }
       libFilter: 'all',
       libSearch: '',
+      histFilter: 'all',
+      histSearch: '',
       baguaMode: 'xiantian',
       selectedTrigram: '111',
       history: []
@@ -790,7 +799,7 @@
       document.getElementById('coin-status').textContent = `${YAO_NAMES[state.coinYaos.length - 1]}：${descMap[sum]}`;
       renderCoinProgress();
       if (state.coinYaos.length === 6) {
-        applyDivinationResult(state.coinYaos.map(x => x.val), '金錢卦（三枚銅錢）');
+        applyDivinationResult(state.coinYaos.map(x => x.val), '金錢卦（三枚銅錢）'); autoRecordToHistory(state.currentResult);
       }
     }
 
@@ -804,7 +813,7 @@
       renderCoinsStage(state.coinYaos[5].coins, true);
       document.getElementById('coin-status').textContent = '六爻已成！請查看右側解卦結果';
       renderCoinProgress();
-      applyDivinationResult(state.coinYaos.map(x => x.val), '金錢卦（一鍵成卦）');
+      applyDivinationResult(state.coinYaos.map(x => x.val), '金錢卦（一鍵成卦）'); autoRecordToHistory(state.currentResult);
     }
 
     function renderManualSlots() {
@@ -846,7 +855,7 @@
         if (b === '1') return isMoving ? 9 : 7;
         return isMoving ? 6 : 8;
       });
-      applyDivinationResult(yaos, `梅花易數（數 ${n1}、${n2}・動 ${YAO_NAMES[mRem - 1]}）`);
+      applyDivinationResult(yaos, `梅花易數（數 ${n1}、${n2}・動 ${YAO_NAMES[mRem - 1]}）`); autoRecordToHistory(state.currentResult);
     }
 
 
@@ -1061,6 +1070,7 @@ ${r.zhuxi.text}
 
       state.currentResult = { yaos, methodLabel, question, timeStr, mainHex, changedHex, rel, zhuxi, chain };
       renderChainUI(chain);
+      saveSessionState();
 
       // Render UI
       document.getElementById('res-method-badge').textContent = methodLabel;
@@ -1288,6 +1298,38 @@ ${r.zhuxi.text}
     }
 
     // ==================== 8. 卜卦手札紀錄 ====================
+
+    function saveSessionState() {
+      try {
+        if (!state.currentResult) return;
+        const r = state.currentResult;
+        localStorage.setItem('iching_session_v1', JSON.stringify({
+          yaos: r.yaos,
+          methodLabel: r.methodLabel,
+          question: r.question,
+          timeStr: r.timeStr,
+          chain: r.chain || [],
+          activeChain: state.activeChain || []
+        }));
+      } catch (e) {}
+    }
+
+    function autoRecordToHistory(r) {
+      const exists = state.history.some(h => h.timeStr === r.timeStr && h.question === r.question && h.mainId === r.mainHex.id);
+      if (exists) return;
+      state.history.unshift({
+        question: r.question,
+        timeStr: r.timeStr,
+        methodLabel: r.methodLabel,
+        yaos: r.yaos,
+        mainId: r.mainHex.id,
+        changedId: r.changedHex.id,
+        chain: r.chain || []
+      });
+      if (state.history.length > 100) state.history.length = 100;
+      saveHistory();
+    }
+
     function saveHistory() {
       try {
         localStorage.setItem('iching_history_v1', JSON.stringify(state.history));
@@ -1298,29 +1340,41 @@ ${r.zhuxi.text}
     function renderHistory() {
       document.getElementById('history-badge').textContent = state.history.length;
       const list = document.getElementById('history-list');
-      if (state.history.length === 0) {
-        list.innerHTML = '<div class="text-center py-12 text-sm text-stone-400">尚無收藏的占卜紀錄。在「問卜起卦」完成解卦後，點擊「收藏手札」即可保存。</div>';
+      const q = state.histSearch.trim().toLowerCase();
+      const filtered = state.history
+        .map((item, origIdx) => ({ item, origIdx }))
+        .filter(({ item }) => {
+          if (state.histFilter === 'chain' && !(item.chain && item.chain.length > 1)) return false;
+          if (!q) return true;
+          const mHex = HEX_BY_ID[item.mainId];
+          const cHex = HEX_BY_ID[item.changedId];
+          return item.question.toLowerCase().includes(q) || mHex.fullName.includes(q) || cHex.fullName.includes(q);
+        });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="text-center py-12 text-sm text-stone-400">${state.history.length === 0 ? '尚無占卜紀錄。完成起卦後會自動保存於此，方便隨時查詢或接續追問。' : '找不到符合關鍵字的歷史紀錄。'}</div>`;
         return;
       }
 
       list.innerHTML = '';
-      state.history.forEach((item, idx) => {
+      filtered.forEach(({ item, origIdx }) => {
         const mHex = HEX_BY_ID[item.mainId];
         const cHex = HEX_BY_ID[item.changedId];
         const card = document.createElement('div');
         card.className = 'rounded-xl bg-ink-950/80 border border-stone-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
         card.innerHTML = `
           <div class="space-y-1 min-w-0">
-            <div class="flex items-center gap-2 text-xs text-stone-400">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-stone-400">
               <span>${item.timeStr}</span>
               <span>•</span>
               <span class="text-gold-400">${item.methodLabel}</span>
               ${item.chain && item.chain.length > 1 ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">連續脈絡 ${item.chain.length} 卦</span>` : ''}
             </div>
             <div class="font-classical font-bold text-stone-100 truncate">問：${item.question}</div>
-            <div class="text-xs text-stone-300">本卦：${mHex.fullName} ${mHex.id !== cHex.id ? ` → 之卦：${cHex.fullName}` : '（無變卦）'}</div>
+            <div class="text-xs text-stone-300">本卦：${mHex.fullName} ${mHex.id !== cHex.id ? `→ 之卦：${cHex.fullName}` : '（無變卦）'}</div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" class="hist-continue px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-semibold transition">接續追問</button>
             <button type="button" class="hist-load px-3 py-1.5 rounded-lg bg-gold-500/20 hover:bg-gold-500/30 text-gold-300 text-xs font-medium transition">重看解卦</button>
             <button type="button" class="hist-del px-2.5 py-1.5 rounded-lg bg-ink-800 hover:bg-red-500/20 text-stone-400 hover:text-red-300 text-xs transition">刪除</button>
           </div>
@@ -1332,8 +1386,22 @@ ${r.zhuxi.text}
           switchTab('divination');
           showToast('已載入該筆占卜紀錄');
         });
+        card.querySelector('.hist-continue').addEventListener('click', () => {
+          const baseChain = item.chain && item.chain.length > 0 ? item.chain : [{
+            question: item.question,
+            timeStr: item.timeStr,
+            methodLabel: item.methodLabel,
+            yaos: [...item.yaos],
+            mainId: item.mainId,
+            changedId: item.changedId
+          }];
+          state.activeChain = baseChain.length > 1 ? baseChain.slice(0, -1) : [];
+          applyDivinationResult(item.yaos, item.methodLabel, item.question, item.timeStr, baseChain);
+          switchTab('divination');
+          document.getElementById('btn-continue-chain').click();
+        });
         card.querySelector('.hist-del').addEventListener('click', () => {
-          state.history.splice(idx, 1);
+          state.history.splice(origIdx, 1);
           saveHistory();
           showToast('已刪除紀錄');
         });
@@ -1440,7 +1508,7 @@ ${r.zhuxi.text}
 
       // Manual button
       document.getElementById('btn-manual-cast').addEventListener('click', () => {
-        applyDivinationResult([...state.manualYaos], '手動點卦');
+        applyDivinationResult([...state.manualYaos], '手動點卦'); autoRecordToHistory(state.currentResult);
         showToast('已依自訂六爻完成解卦');
       });
 
@@ -1519,14 +1587,37 @@ ${r.zhuxi.text}
         wrap.classList.toggle('hidden');
       });
 
-      document.querySelectorAll('.ai-launch-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
+      document.querySelectorAll('.ai-launch-link').forEach(link => {
+        link.addEventListener('click', () => {
           if (!state.currentResult) return;
+          saveSessionState();
           const promptText = document.getElementById('ai-prompt-textarea').value || buildAIPrompt(state.currentResult);
-          copyTextWithFeedback(promptText, '已複製提示詞！請在新分頁直接貼上發問');
-          const url = btn.getAttribute('data-ai-url');
-          if (url) window.open(url, '_blank', 'noopener,noreferrer');
+          copyTextWithFeedback(promptText, '已複製提示詞！回來後進度會自動保留');
         });
+      });
+
+      document.getElementById('history-search').addEventListener('input', (e) => {
+        state.histSearch = e.target.value;
+        renderHistory();
+      });
+
+      document.querySelectorAll('.hist-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.histFilter = btn.getAttribute('data-hist-filter');
+          document.querySelectorAll('.hist-filter').forEach(b => {
+            const active = b.getAttribute('data-hist-filter') === state.histFilter;
+            b.className = `hist-filter px-3 py-2 rounded-lg text-xs font-medium transition ${
+              active ? 'bg-gold-500/20 text-gold-300 border border-gold-500/40' : 'bg-ink-950 text-stone-400 border border-stone-800 hover:text-stone-200'
+            }`;
+          });
+          renderHistory();
+        });
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.currentResult) {
+          saveSessionState();
+        }
       });
 
       // Live re-tailor reading if user edits question after casting
@@ -1618,7 +1709,22 @@ ${r.zhuxi.text}
       renderCoinsStage([3, 2, 3], false);
       renderCoinProgress();
       renderManualSlots();
-      applyDivinationResult([7, 7, 7, 8, 8, 8], '預設示範（地天泰）', '如何開啟今日的智慧與行動？');
+      let restoredSession = false;
+      try {
+        const rawSess = localStorage.getItem('iching_session_v1');
+        if (rawSess) {
+          const sess = JSON.parse(rawSess);
+          if (sess && Array.isArray(sess.yaos) && sess.yaos.length === 6) {
+            state.activeChain = Array.isArray(sess.activeChain) ? sess.activeChain : [];
+            if (sess.question) document.getElementById('question-input').value = sess.question;
+            applyDivinationResult(sess.yaos, sess.methodLabel, sess.question, sess.timeStr, sess.chain || null);
+            restoredSession = true;
+          }
+        }
+      } catch (e) {}
+      if (!restoredSession) {
+        applyDivinationResult([7, 7, 7, 8, 8, 8], '預設示範（地天泰）', '如何開啟今日的智慧與行動？');
+      }
       renderLibrary();
       renderBaguaDiagram();
       renderBaguaDetail();
